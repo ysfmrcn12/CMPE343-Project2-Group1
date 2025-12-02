@@ -5,7 +5,7 @@ import database.InitializeDatabase;
 import database.ManageDatabase;
 import models.User;
 import ui.UIManager;
-import ui.menus.TesterMenu
+import ui.menus.TesterMenu;
 import ui.menus.JuniorDeveloperMenu;
 import ui.menus.SeniorDeveloperMenu;
 import ui.menus.ManagerMenu;
