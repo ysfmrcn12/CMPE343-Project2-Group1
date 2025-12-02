@@ -66,7 +66,16 @@ public class ManageDatabase {
             pstmt.setString(3, user.getName());
             pstmt.setString(4, user.getSurname());
             pstmt.setString(5, user.getRole());
-            return pstmt.executeUpdate() > 0;
+            int affectedRows = pstmt.executeUpdate();
+            if (affectedRows > 0) {
+               try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                   if (generatedKeys.next()) {
+                       user.setUserId(generatedKeys.getInt(1));
+                   }
+               }
+               return true;
+            }
+            return false;
        } catch (SQLException e) {
             System.err.println("Error adding user: " + e.getMessage());
             return false;
@@ -146,7 +155,16 @@ public class ManageDatabase {
             } else {
                 pstmt.setNull(9, java.sql.Types.DATE);
             }
-            return pstmt.executeUpdate() > 0;
+            int affectedRows = pstmt.executeUpdate();
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                     if (generatedKeys.next()) {
+                          contact.setContactId(generatedKeys.getInt(1));
+                     }
+                }
+                return true;
+               }
+               return false;
        } catch (SQLException e) {
             System.err.println("Error adding contact: " + e.getMessage());
             return false;
@@ -209,7 +227,7 @@ public class ManageDatabase {
 
     public static List<Contact> searchContactsMultiField(String query) {
         List<Contact> contacts = new ArrayList<>();
-        String sql = "SELECT * FROM contacts WHERE CONCAT(first_name, ' ', middle_name, ' ', last_name, ' ', nickname, ' ', phone_primary, ' ', phone_secondary, ' ', email, ' ', linkedin_url) LIKE ?";
+        String sql = "SELECT * FROM contacts WHERE first_name LIKE ? OR middle_name LIKE ? OR last_name LIKE ? OR nickname LIKE ? OR phone_primary LIKE ? OR phone_secondary LIKE ? OR email LIKE ? OR linkedin_url LIKE ?"; 
         try (Connection conn = ConnectDatabase.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
                pstmt.setString(1, "%" + query + "%");
@@ -236,6 +254,7 @@ public class ManageDatabase {
                 rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null
         );
     }
+
     private static Contact extractContactFromResultSet(ResultSet rs) throws SQLException {
         java.sql.Date birthDateSql = rs.getDate("birth_date");
         LocalDate birthDate = birthDateSql != null ? birthDateSql.toLocalDate() : null;
