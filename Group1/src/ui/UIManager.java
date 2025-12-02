@@ -165,5 +165,38 @@ public class UIManager {
             scanner.close();
         }
     }
+    public void BirdAnimation() {
+    String[] frames = {
+        ConsoleColors.CYAN +
+        "        \\\\                   🕊️\n" +
+        "         \\\\                 \n" +
+        "          (> )              \n" +
+        "         //                 \n" +
+        "        //                  " +
+        ConsoleColors.RESET,
+
+        ConsoleColors.CYAN +
+        "                     \\\\          🕊️\n" +
+        "                      \\\\        \n" +
+        "                       (> )     \n" +
+        "                      //        \n" +
+        "                     //         " +
+        ConsoleColors.RESET,
+
+        ConsoleColors.CYAN +
+        "                              \\\\        🕊️\n" +
+        "                               \\\\      \n" +
+        "                                (> )   \n" +
+        "                               //      \n" +
+        "                              //       " +
+        ConsoleColors.RESET
+    };
+    for (int i = 0; i < 6; i++) {
+        clearScreen();
+        System.out.println(frames[i % frames.length]);
+        try { Thread.sleep(70); } catch (Exception ignored) {}
+    }
+
+    clearScreen(); 
 }
-   
+}

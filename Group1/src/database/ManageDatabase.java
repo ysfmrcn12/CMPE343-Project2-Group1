@@ -6,6 +6,8 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+import java.sql.Date;
+
 
 public class ManageDatabase {
 
@@ -66,16 +68,7 @@ public class ManageDatabase {
             pstmt.setString(3, user.getName());
             pstmt.setString(4, user.getSurname());
             pstmt.setString(5, user.getRole());
-            int affectedRows = pstmt.executeUpdate();
-            if (affectedRows > 0) {
-               try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                   if (generatedKeys.next()) {
-                       user.setUserId(generatedKeys.getInt(1));
-                   }
-               }
-               return true;
-            }
-            return false;
+            return pstmt.executeUpdate() > 0;
        } catch (SQLException e) {
             System.err.println("Error adding user: " + e.getMessage());
             return false;
@@ -155,16 +148,7 @@ public class ManageDatabase {
             } else {
                 pstmt.setNull(9, java.sql.Types.DATE);
             }
-            int affectedRows = pstmt.executeUpdate();
-            if (affectedRows > 0) {
-                try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                     if (generatedKeys.next()) {
-                          contact.setContactId(generatedKeys.getInt(1));
-                     }
-                }
-                return true;
-               }
-               return false;
+            return pstmt.executeUpdate() > 0;
        } catch (SQLException e) {
             System.err.println("Error adding contact: " + e.getMessage());
             return false;
@@ -210,7 +194,7 @@ public class ManageDatabase {
 
     public static List<Contact> searchContacts(String field, String value) {
         List<Contact> contacts = new ArrayList<>();
-        String query = "SELECT * FROM contacts WHERE" + field + "LIKE ?";
+        String query = "SELECT * FROM contacts WHERE " + field + "LIKE ?";
         try (Connection conn = ConnectDatabase.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, "%" + value + "%");
@@ -227,7 +211,7 @@ public class ManageDatabase {
 
     public static List<Contact> searchContactsMultiField(String query) {
         List<Contact> contacts = new ArrayList<>();
-        String sql = "SELECT * FROM contacts WHERE first_name LIKE ? OR middle_name LIKE ? OR last_name LIKE ? OR nickname LIKE ? OR phone_primary LIKE ? OR phone_secondary LIKE ? OR email LIKE ? OR linkedin_url LIKE ?"; 
+        String sql = "SELECT * FROM contacts WHERE CONCAT(first_name, ' ', middle_name, ' ', last_name, ' ', nickname, ' ', phone_primary, ' ', phone_secondary, ' ', email, ' ', linkedin_url) LIKE ?";
         try (Connection conn = ConnectDatabase.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
                pstmt.setString(1, "%" + query + "%");
@@ -254,7 +238,6 @@ public class ManageDatabase {
                 rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null
         );
     }
-
     private static Contact extractContactFromResultSet(ResultSet rs) throws SQLException {
         java.sql.Date birthDateSql = rs.getDate("birth_date");
         LocalDate birthDate = birthDateSql != null ? birthDateSql.toLocalDate() : null;
@@ -274,4 +257,182 @@ public class ManageDatabase {
                 rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null
         );
     }
+    public static List<Contact> searchByFirstName(String value) {
+    return searchContacts("first_name", value);
+     }
+
+     public static List<Contact> searchByLastName(String value) {
+     return searchContacts("last_name", value);
+     }    
+
+     public static List<Contact> searchByNickname(String value) {
+     return searchContacts("nickname", value);
+     }
+
+     public static List<Contact> searchByEmail(String value) {
+     return searchContacts("email", value);
+     }
+
+     public static List<Contact> searchByPhone(String value) {
+     return searchContacts("phone_primary", value);
+     }
+
+     public static List<Contact> searchByFirstNameAndBirthMonth(String name, int month) {
+    List<Contact> contacts = new ArrayList<>();
+    String query = "SELECT * FROM contacts WHERE first_name LIKE ? AND MONTH(birth_date) = ?";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setString(1, "%" + name + "%");
+        pstmt.setInt(2, month);
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                contacts.add(extractContactFromResultSet(rs));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return contacts;
+}
+     public static List<Contact> searchByPhoneAndEmail(String phoneSub, String emailSub) {
+    List<Contact> contacts = new ArrayList<>();
+    String query = "SELECT * FROM contacts WHERE phone_primary LIKE ? AND email LIKE ?";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setString(1, "%" + phoneSub + "%");
+        pstmt.setString(2, "%" + emailSub + "%");
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                contacts.add(extractContactFromResultSet(rs));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return contacts;
+}
+     public static List<Contact> searchByLastNameWithLinkedIn(String lastName) {
+    List<Contact> contacts = new ArrayList<>();
+    String query = "SELECT * FROM contacts WHERE last_name LIKE ? AND linkedin_url IS NOT NULL AND linkedin_url <> ''";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setString(1, "%" + lastName + "%");
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                contacts.add(extractContactFromResultSet(rs));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return contacts;
+}
+     public static List<Contact> searchByFirstAndLastName(String first, String last) {
+    List<Contact> contacts = new ArrayList<>();
+    String query = "SELECT * FROM contacts WHERE first_name LIKE ? AND last_name LIKE ?";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setString(1, "%" + first + "%");
+        pstmt.setString(2, "%" + last + "%");
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                contacts.add(extractContactFromResultSet(rs));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return contacts;
+}
+public static List<Contact> searchByBirthYearAndEmailDomain(int year, String domain) {
+    List<Contact> contacts = new ArrayList<>();
+    String query = "SELECT * FROM contacts WHERE YEAR(birth_date) = ? AND email LIKE ?";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setInt(1, year);
+        pstmt.setString(2, "%" + domain + "%");
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                contacts.add(extractContactFromResultSet(rs));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return contacts;
+}
+public static List<Contact> sortContacts(String field, boolean ascending) {
+    List<Contact> contacts = new ArrayList<>();
+    String order = ascending ? "ASC" : "DESC";
+    String query = "SELECT * FROM contacts ORDER BY " + field + " " + order;
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         Statement stmt = conn.createStatement();
+         ResultSet rs = stmt.executeQuery(query)) {
+
+        while (rs.next()) {
+            contacts.add(extractContactFromResultSet(rs));
+        }
+
+    } catch (SQLException e) {
+        System.err.println("Error sorting contacts: " + e.getMessage());
+    }
+
+    return contacts;
+}
+public static boolean updateContactBasicInfo(
+        int id, String first, String middle, String last,
+        String nickname, String phone1, String phone2,
+        String email, String linkedin, LocalDate birthDate) {
+
+    String query = "UPDATE contacts SET first_name=?, middle_name=?, last_name=?, nickname=?, " +
+            "phone_primary=?, phone_secondary=?, email=?, linkedin_url=?, birth_date=?, updated_at=NOW() " +
+            "WHERE contact_id=?";
+
+    try (Connection conn = ConnectDatabase.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setString(1, first);
+        pstmt.setString(2, middle);
+        pstmt.setString(3, last);
+        pstmt.setString(4, nickname);
+        pstmt.setString(5, phone1);
+        pstmt.setString(6, phone2);
+        pstmt.setString(7, email);
+        pstmt.setString(8, linkedin);
+
+        if (birthDate != null)
+            pstmt.setDate(9, Date.valueOf(birthDate));
+        else
+            pstmt.setNull(9, Types.DATE);
+
+        pstmt.setInt(10, id);
+
+        return pstmt.executeUpdate() > 0;
+
+    } catch (SQLException e) {
+        System.err.println("Error updating contact: " + e.getMessage());
+        return false;
+    }
+}
 }

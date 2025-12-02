@@ -30,7 +30,7 @@ public class Application {
                 displayLoginScreen();   
             }
 
-            if(!loginManager.isLoggedIn()) {
+            if(loginManager.isLoggedIn()) {
                 handleUserMenu();
             }
         }
@@ -102,7 +102,7 @@ public class Application {
                 if (ManageDatabase.getUser(userData[0]) == null) {
                     String hashedPassword = PasswordHasher.hashPassword(userData[1]);
                     User user = new User(userData[0], hashedPassword, userData[2], userData[3],
-                        userData[0].equals("tt  ") ? "Tester" :
+                        userData[0].equals("tt") ? "Tester" :
                         userData[0].equals("jd") ? "Junior Developer" : 
                         userData[0].equals("sd") ? "Senior Developer" :
                         "Manager"
