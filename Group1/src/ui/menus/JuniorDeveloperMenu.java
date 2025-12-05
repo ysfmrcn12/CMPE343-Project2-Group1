@@ -52,28 +52,20 @@ public class JuniorDeveloperMenu extends BaseMenu  {
             int choice = parseIntSafe(choiceStr, -1);
 
             switch (choice) {
-                case 1:
-                    listAllContacts();
-                    break;
-                case 2:
-                    searchMenu();
-                    break;
-                case 3:
-                    sortMenu();
-                    break;
-                case 4:
-                    updateContactFlow();
-                    break;
-                case 5:
-                    changePasswordFlow();
-                    break;
-                case 6:
+                case 1 -> listAllContacts();
+                case 2 -> searchMenu();
+                case 3 -> sortMenu();
+                case 4 -> updateContactFlow();
+                case 5 -> changePasswordFlow();
+                case 6 -> {
                     uiManager.printSuccess("Logging out...");
                     pause();
                     return false;
-                default:
+                }
+                default -> {
                     uiManager.printError("Invalid selection. Please try again.");
                     pause();
+                }
             }
         }
     }
@@ -121,41 +113,23 @@ public class JuniorDeveloperMenu extends BaseMenu  {
             int choice = parseIntSafe(choiceStr, -1);
 
             switch (choice) {
-                case 1:
-                    searchByFirstName();
-                    break;
-                case 2:
-                    searchByLastName();
-                    break;
-                case 3:
-                    searchByNickname();
-                    break;
-                case 4:
-                    searchByEmail();
-                    break;
-                case 5:
-                    searchByPhone();
-                    break;
-                case 6:
-                    searchFirstNameBirthMonth();
-                    break;
-                case 7:
-                    searchPhoneEmail();
-                    break;
-                case 8:
-                    searchLastNameLinkedIn();
-                    break;
-                case 9:
-                    searchFirstLastName();
-                    break;
-                case 10:
-                    searchBirthYearEmailDomain();
-                    break;
-                case 11:
+                case 1 -> searchByFirstName();
+                case 2 -> searchByLastName();
+                case 3 -> searchByNickname();
+                case 4 -> searchByEmail();
+                case 5 -> searchByPhone();
+                case 6 -> searchFirstNameBirthMonth();
+                case 7 -> searchPhoneEmail();
+                case 8 -> searchLastNameLinkedIn();
+                case 9 -> searchFirstLastName();
+                case 10 -> searchBirthYearEmailDomain();
+                case 11 -> {
                     return;
-                default:
+                }
+                default -> {
                     uiManager.printError("Invalid selection. Please try again.");
                     pause();
+                }
             }
         }
     }
@@ -297,15 +271,16 @@ public class JuniorDeveloperMenu extends BaseMenu  {
 
         String field;
         switch (fieldChoice) {
-            case 1: field = "first_name"; break;
-            case 2: field = "last_name"; break;
-            case 3: field = "birth_date"; break;
-            case 4: field = "phone_primary"; break;
-            case 5: field = "email"; break;
-            default:
+            case 1 -> field = "first_name";
+            case 2 -> field = "last_name";
+            case 3 -> field = "birth_date";
+            case 4 -> field = "phone_primary";
+            case 5 -> field = "email";
+            default -> {
                 uiManager.printError("Invalid field selection.");
                 pause();
                 return;
+            }
         }
 
         String order = uiManager.inputRead("Order (A for ascending, D for descending): ");
@@ -442,7 +417,7 @@ public class JuniorDeveloperMenu extends BaseMenu  {
     private int parseIntSafe(String input, int defaultValue) {
         try {
             return Integer.parseInt(input.trim());
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             return defaultValue;
         }
     }
